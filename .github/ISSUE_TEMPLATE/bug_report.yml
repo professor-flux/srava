@@ -1,0 +1,53 @@
+name: Bug report
+description: Something in srava or bento does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove credentials, private screen captures and personal data before
+        posting. Security issues go through private reporting (SECURITY.md).
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options: [srava, bento, both, not sure]
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: OS and version, e.g. macOS 15.2 or Arch + Hyprland 0.50.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: The commit you built from (`git rev-parse --short HEAD`).
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent
+      description: Claude, Codex or a custom ACP command, with its version.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant output, with secrets and personal paths removed.
+      render: text

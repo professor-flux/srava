@@ -25,6 +25,11 @@ ignore = [
   { id = "RUSTSEC-2025-0098", reason = "unic-ucd-version, under tauri-utils' urlpattern" },
   { id = "RUSTSEC-2025-0100", reason = "unic-ucd-ident, under tauri-utils' urlpattern" },
   { id = "RUSTSEC-2024-0436", reason = "paste, under specta's derive" },
+  # Unmaintained, not vulnerable: folded into zbus 6, reached only through
+  # ashpd's zbus 5 in the Hyprland input path. Revisit when ashpd moves to zbus 6.
+  { id = "RUSTSEC-2026-0370", reason = "zvariant, under ashpd's zbus 5 on Linux" },
+  { id = "RUSTSEC-2026-0371", reason = "zbus_names, under ashpd's zbus 5 on Linux" },
+  { id = "RUSTSEC-2026-0372", reason = "zvariant_derive, under ashpd's zbus 5 on Linux" },
 ]
 
 [licenses]

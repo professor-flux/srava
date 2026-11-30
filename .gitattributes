@@ -1,4 +1,5 @@
 # Compared byte for byte with what Rust generates (srava's tests/bindings.rs,
-# tests/tokens.rs).
+# tests/tokens.rs, tests/design_system.rs).
 srava/surface/app/src/bindings.ts text eol=lf
 srava/surface/app/src/design/shared.css text eol=lf
+srava/surface/app/src/design/design-system.css text eol=lf

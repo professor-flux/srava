@@ -179,6 +179,10 @@ pub(crate) fn within(frame: Rect, reach: f64) -> Rect {
 /// from its `size` alone: the input region a window holding a painted panel
 /// is given on Linux (`platform::hyprland::take_pointer_only`), where a
 /// region, not a pointer read, is what lets the shadow's room through.
+#[cfg_attr(
+    all(not(target_os = "linux"), not(test)),
+    expect(dead_code, reason = "only Linux shapes a window's input")
+)]
 pub(crate) fn input_region(size: (f64, f64), reach: f64) -> Rect {
     let (width, height) = size;
     let reach = reach.min(width);

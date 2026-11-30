@@ -247,11 +247,20 @@ fn download(url: &str) -> Result<Vec<u8>, String> {
         .map_err(|e| format!("{url}: {e}"))
 }
 
+/// Lowercase hex of a digest, the form the registry pins hashes in.
+fn hex(digest: &[u8]) -> String {
+    use std::fmt::Write as _;
+    digest.iter().fold(String::new(), |mut out, b| {
+        let _ = write!(out, "{b:02x}");
+        out
+    })
+}
+
 /// Checks `bytes` against the pinned sha256, then unpacks the archive into
 /// `dir` and makes every top-level file in `dir` executable. Nothing is unpacked
 /// from bytes that do not match.
 pub fn unpack_binary(dir: &Path, bytes: &[u8], artifact: &Artifact) -> Result<(), String> {
-    let got = format!("{:x}", Sha256::digest(bytes));
+    let got = hex(&Sha256::digest(bytes));
     if got != artifact.sha256 {
         return Err(format!(
             "sha256 {got} is not the pinned {}",
@@ -378,7 +387,7 @@ mod tests {
     }
 
     fn artifact(bytes: &[u8], archive: Archive) -> Artifact {
-        let sha = format!("{:x}", <sha2::Sha256 as sha2::Digest>::digest(bytes));
+        let sha = hex(&<sha2::Sha256 as sha2::Digest>::digest(bytes));
         Artifact {
             url: "https://example.com/a",
             sha256: Box::leak(sha.into_boxed_str()),

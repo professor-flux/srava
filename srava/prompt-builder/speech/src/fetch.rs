@@ -208,7 +208,7 @@ fn store(body: impl Read, path: &Path, criteria: &Criteria) -> Result<(), FetchE
             file.write_all(&buffer[..read])?;
             len += read;
         }
-        criteria.verify_measured(len, &format!("{:x}", hasher.finalize()))?;
+        criteria.verify_measured(len, &hex(&hasher.finalize()))?;
         file.sync_all()?;
         Ok::<(), FetchError>(())
     })();
@@ -250,11 +250,20 @@ fn clear_abandoned(path: &Path) {
     }
 }
 
+/// Lowercase hex of a digest, the form the pinned hashes are written in.
+fn hex(digest: &[u8]) -> String {
+    use std::fmt::Write as _;
+    digest.iter().fold(String::new(), |mut out, b| {
+        let _ = write!(out, "{b:02x}");
+        out
+    })
+}
+
 #[cfg(test)]
 fn sha256(bytes: &[u8]) -> String {
     let mut hasher = Sha256::new();
     hasher.update(bytes);
-    format!("{:x}", hasher.finalize())
+    hex(&hasher.finalize())
 }
 
 #[cfg(test)]
