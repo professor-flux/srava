@@ -14,7 +14,7 @@ cpal = "0.18"
 dirs = "6"
 # The audio thread hands samples over without waiting on a lock.
 rtrb = "0.4"
-sha2 = "0.10"
+sha2 = "0.11"
 srava-utterance.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
