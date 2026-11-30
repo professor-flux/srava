@@ -11,7 +11,7 @@ license.workspace = true
 [dependencies]
 cpal = "0.18"
 # The platform cache directory. Already in the tree beneath Tauri.
-dirs = "6"
+dirs = "7"
 # The audio thread hands samples over without waiting on a lock.
 rtrb = "0.4"
 sha2 = "0.11"
