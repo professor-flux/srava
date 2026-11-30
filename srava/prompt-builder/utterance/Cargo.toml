@@ -1,0 +1,17 @@
+[package]
+name = "srava-utterance"
+description = "Speech: a microphone transcribed on-device, behind Prompt Builder's Speech."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+srava-prompt-builder.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

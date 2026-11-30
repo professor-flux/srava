@@ -1,0 +1,12 @@
+/* The page is centred in its window, so a window that widens or narrows
+ * about its centre — as the sessions window does when a conversation opens
+ * or closes — moves nothing already drawn. Held to the top: the page is
+ * measured by its own height, never the window's. */
+#root {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  /* The room the panel's shadow is drawn in, beside and below it: the
+   * window is this much larger than what the page measures. */
+  padding: 0 var(--shadow-side) var(--shadow-below);
+}

@@ -1,0 +1,40 @@
+/* Generated from the Rust constants by `srava_surface::export_tokens`.
+ * Do not edit: UPDATE_TOKENS=1 cargo test -p srava-surface --test tokens */
+
+:root {
+  --hud-pad-x: 22px;
+  --hud-pad-y: 11px;
+  --hud-line: 18px;
+  --wave-bar: 3px;
+  --wave-gap: 4px;
+  --wave-rail: 49px;
+  --consent-width: 420px;
+  --answer-width: 316px;
+  --answer-max-h: 456px;
+  --sessions-panel-width: 316px;
+  --sessions-width: 396px;
+  --sessions-max-h: 600px;
+  --conversation-width: 480px;
+  --sessions-open-width: 808px;
+  --conversation-max-h: 600px;
+  --peek-handle: 36px;
+  --shadow-side: 20px;
+  --shadow-below: 40px;
+}
+
+/* The shared lengths a page sizes by, as Tailwind names (`w-answer`). */
+@theme inline {
+  --spacing-hud-x: var(--hud-pad-x);
+  --spacing-hud-y: var(--hud-pad-y);
+  --spacing-hud-line: var(--hud-line);
+  --leading-hud-line: var(--hud-line);
+  --spacing-wave-bar: var(--wave-bar);
+  --spacing-wave-gap: var(--wave-gap);
+  --spacing-wave-rail: var(--wave-rail);
+  --width-consent: var(--consent-width);
+  --width-answer: var(--answer-width);
+  --max-height-answer: var(--answer-max-h);
+  --width-conversation: var(--conversation-width);
+  --width-sessions-open: var(--sessions-open-width);
+  --size-peek-handle: var(--peek-handle);
+}

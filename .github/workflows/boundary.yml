@@ -1,0 +1,24 @@
+name: boundary
+
+# No path filter: a change on either side can break the boundary.
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # `cargo metadata` resolves both workspaces; jq is on the runner image.
+      - run: scripts/check-deps.sh
+      - run: scripts/check-name.sh

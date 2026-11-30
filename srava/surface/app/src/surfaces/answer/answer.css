@@ -1,0 +1,5 @@
+/* The room the card's shadow is drawn in, beside and below it: the window
+ * is this much larger than what the page measures. */
+#root {
+  padding: 0 var(--shadow-side) var(--shadow-below);
+}

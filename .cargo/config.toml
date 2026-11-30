@@ -1,0 +1,10 @@
+# Tracked so every worktree checks it out with the rest of the repository.
+#
+# `cargo test` otherwise runs as many test threads as the host has cores,
+# which on a many-core dev machine spins up enough concurrent whisper/webview
+# tests to hang the machine. `force` defaults to false, so this only fills in
+# RUST_TEST_THREADS when nothing has already set it — CI overrides it
+# explicitly (`.github/workflows/srava.yml`, `bento.yml`) to keep its own runs
+# unlimited.
+[env]
+RUST_TEST_THREADS = "4"

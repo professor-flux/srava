@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "consent",
+  "description": "The consent card: say what a person did through its own command, and nothing else. What to draw is evaluated into it by the host, so it holds no event grant. No filesystem, no shell, no network.",
+  "windows": ["consent"],
+  "permissions": ["allow-consent"]
+}

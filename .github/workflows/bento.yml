@@ -1,0 +1,70 @@
+name: bento
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "bento/**"
+      - "rust-toolchain.toml"
+      - ".cargo/**"
+      - ".github/workflows/bento.yml"
+  pull_request:
+    paths:
+      - "bento/**"
+      - "rust-toolchain.toml"
+      - ".cargo/**"
+      - ".github/workflows/bento.yml"
+  # Run by hand to add the macOS leg; see `check` below.
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: bento
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup component add rustfmt
+      - run: cargo fmt --check
+
+  # Linux and macOS only: bento will exec agents through a Unix-only API, so
+  # it does not build on Windows. The macOS leg runs on demand only: GitHub
+  # bills a macOS minute as 10 of the plan's included minutes
+  # (https://docs.github.com/en/billing/concepts/product-billing/github-actions,
+  # checked 2026-10-01), so the cap of 10 here is about 100 billed.
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-24.04", "macos-latest"]' || '["ubuntu-24.04"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup component add clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          workspaces: "bento -> target"
+          # Only master writes the cache; a branch restores master's.
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - run: cargo clippy --all-targets -- -D warnings
+      # Lifts `.cargo/config.toml`'s dev-machine cap of 4 test threads.
+      - shell: bash
+        run: |
+          cpus="$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
+          echo "RUST_TEST_THREADS=$cpus" >> "$GITHUB_ENV"
+      - run: cargo test
+        timeout-minutes: 5

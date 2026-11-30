@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings",
+  "description": "The settings window: say what a person did through its own command, and nothing else. What to draw is evaluated into it by the host, so it holds no event grant. The folder picker and launch at login are driven from Rust, so it holds no plugin grant. No filesystem, no shell, no network.",
+  "windows": ["settings"],
+  "permissions": ["allow-settings"]
+}

@@ -1,0 +1,78 @@
+[package]
+name = "srava-surface"
+description = "Where srava meets a person: every window, page and the tray, and how each screen looks."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+srava-prompt-builder.workspace = true
+srava-session-manager.workspace = true
+srava-settings.workspace = true
+srava-turn-view.workspace = true
+# The sessions panel builds the three session requests it drives from the
+# schema's own types: srava names no method and writes no params.
+agent-client-protocol-schema.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+tracing.workspace = true
+tauri.workspace = true
+# The settings window's folder picker, and launch at login: both driven from
+# Rust, never from a page (`surface/docs/design.md` §2).
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+# The host↔page contract, generated (surface/docs/design.md §1). Exact pins:
+# all three are release candidates whose APIs move between RCs, and
+# `app/src/bindings.ts` is checked against their output byte for byte.
+specta = { version = "=2.0.0-rc.25", features = ["derive"] }
+specta-typescript = "=0.0.12"
+tauri-specta = { version = "=2.0.0-rc.25", features = ["derive", "typescript"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+# Blocks: the answer card's watch for clicks in other applications, and the
+# end of a card's drop and lift.
+block2 = "0.6"
+# `NSVisualEffectView` and `NSGraphics` are the material's: the view itself,
+# and the ordering mode that puts it below the webview's view rather than
+# over it.
+# NSEvent and NSScreen are where the pointer and the usable screen come from.
+# NSAnimationContext is the drop and the lift. NSWorkspace is Reduce Motion.
+objc2-app-kit = { version = "0.3", features = [
+  "NSWindow",
+  "NSResponder",
+  "NSView",
+  "NSVisualEffectView",
+  "NSGraphics",
+  "NSEvent",
+  "NSScreen",
+  "NSAnimation",
+  "NSAnimationContext",
+  "NSWorkspace",
+] }
+objc2-foundation = "0.3"
+# `NSView::layer()` hands back a `CALayer`, and rounding the material's corners
+# is the only thing reached through it. The feature is not implied by
+# `objc2-app-kit`'s own `NSView`. `CAMediaTimingFunction` is the drop's and
+# the lift's curve.
+objc2-quartz-core = { version = "0.3", features = [
+  "CALayer",
+  "CAMediaTimingFunction",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# `hyprctl` as a subprocess, and the monitors it reports: the platform
+# binding Surface's windows are placed through on Linux
+# (`surface/docs/conventions.md`, Testing).
+srava-hyprland.workspace = true
+# GTK3's own click-through (`gdk::Window::set_pass_through`), reached through
+# Tauri's `WebviewWindow::gtk_window()`. The version `tauri` itself resolves
+# (`cargo tree -p tauri -i gtk`), so there is one GTK in the build.
+gtk = "0.18"
+gdk = "0.18"
+
+[lints]
+workspace = true

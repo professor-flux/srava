@@ -1,0 +1,1037 @@
+{
+  "$defs": {
+    "AbsPath": {
+      "description": "An absolute path with no `..` component",
+      "not": {
+        "pattern": "(^|/)\\.\\.(/|$)"
+      },
+      "pattern": "^/",
+      "type": "string"
+    },
+    "Agent": {
+      "enum": [
+        "claude",
+        "codex",
+        "opencode",
+        "gemini",
+        "copilot"
+      ],
+      "type": "string"
+    },
+    "AgentParams": {
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/Agent"
+        }
+      },
+      "required": [
+        "agent"
+      ],
+      "type": "object"
+    },
+    "AgentStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/Agent"
+        },
+        "packages": {
+          "items": {
+            "$ref": "#/$defs/PackageStatus"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "agent",
+        "packages"
+      ],
+      "type": "object"
+    },
+    "AgentsInstallResult": {
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/Agent"
+        },
+        "packages": {
+          "items": {
+            "$ref": "#/$defs/InstalledPackage"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "agent",
+        "packages"
+      ],
+      "type": "object"
+    },
+    "AgentsListResult": {
+      "additionalProperties": false,
+      "properties": {
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/AgentStatus"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "agents"
+      ],
+      "type": "object"
+    },
+    "ApplyReport": {
+      "additionalProperties": false,
+      "properties": {
+        "failures": {
+          "description": "One entry per agent whose translation failed; empty is a clean apply.",
+          "items": {
+            "$ref": "#/$defs/TranslateFailure"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "failures"
+      ],
+      "type": "object"
+    },
+    "BoxName": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "type": "string"
+    },
+    "BoxParams": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/BoxName"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "BoxesApplyParams": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/BoxName"
+        },
+        "spec": {
+          "$ref": "#/$defs/Spec"
+        }
+      },
+      "required": [
+        "name",
+        "spec"
+      ],
+      "type": "object"
+    },
+    "BoxesGetResult": {
+      "additionalProperties": false,
+      "properties": {
+        "applied": {
+          "description": "The stored spec is the one last translated cleanly for every agent.",
+          "type": "boolean"
+        },
+        "lastApply": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApplyReport"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/BoxName"
+        },
+        "spec": {
+          "$ref": "#/$defs/Spec"
+        }
+      },
+      "required": [
+        "name",
+        "spec",
+        "applied"
+      ],
+      "type": "object"
+    },
+    "BoxesListResult": {
+      "additionalProperties": false,
+      "properties": {
+        "boxes": {
+          "items": {
+            "$ref": "#/$defs/BoxName"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "boxes"
+      ],
+      "type": "object"
+    },
+    "Empty": {
+      "additionalProperties": false,
+      "type": "object"
+    },
+    "EnvName": {
+      "pattern": "^[A-Z_][A-Z0-9_]*$",
+      "type": "string"
+    },
+    "Error": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "agent": {
+              "$ref": "#/$defs/Agent"
+            },
+            "kind": {
+              "const": "notInstalled",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "agent"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "noSuchBox",
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/BoxName"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "notApplied",
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/BoxName"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "missingSecret",
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/EnvName"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "noSuchWorkspace",
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/AbsPath"
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "faults": {
+              "items": {
+                "$ref": "#/$defs/SpecFault"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "const": "invalidSpec",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "faults"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "failures": {
+              "items": {
+                "$ref": "#/$defs/TranslateFailure"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "const": "translateFailed",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "failures"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "agent": {
+              "$ref": "#/$defs/Agent"
+            },
+            "detail": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "installFailed",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "agent",
+            "detail"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "unsupportedVersion",
+              "type": "string"
+            },
+            "requested": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "supported": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "requested",
+            "supported"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Another mutating request holds bento's home lock (design §10).",
+          "properties": {
+            "kind": {
+              "const": "busy",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "bento's home could not be read or written.",
+          "properties": {
+            "detail": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "io",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "detail"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "HttpUrl": {
+      "pattern": "^https?://[A-Za-z0-9\\[][!-~]*$",
+      "type": "string"
+    },
+    "InitializeParams": {
+      "additionalProperties": false,
+      "properties": {
+        "protocolVersion": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "protocolVersion"
+      ],
+      "type": "object"
+    },
+    "InitializeResult": {
+      "additionalProperties": false,
+      "properties": {
+        "agents": {
+          "items": {
+            "$ref": "#/$defs/Agent"
+          },
+          "type": "array"
+        },
+        "bentoVersion": {
+          "type": "string"
+        },
+        "protocolVersion": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "bentoVersion",
+        "agents"
+      ],
+      "type": "object"
+    },
+    "InstalledPackage": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "Launch": {
+      "additionalProperties": false,
+      "description": "Opaque to the caller: spawn exactly this (design §9).",
+      "properties": {
+        "args": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "program": {
+          "$ref": "#/$defs/AbsPath"
+        }
+      },
+      "required": [
+        "program",
+        "args"
+      ],
+      "type": "object"
+    },
+    "LaunchPrepareParams": {
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/Agent"
+        },
+        "box": {
+          "$ref": "#/$defs/BoxName"
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "workspace": {
+          "$ref": "#/$defs/Workspace"
+        }
+      },
+      "required": [
+        "box",
+        "agent",
+        "mode",
+        "workspace"
+      ],
+      "type": "object"
+    },
+    "McpServer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/ServerName"
+        },
+        "transport": {
+          "$ref": "#/$defs/Transport"
+        }
+      },
+      "required": [
+        "name",
+        "transport"
+      ],
+      "type": "object"
+    },
+    "Mode": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "interactive",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "oneShot",
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "prompt"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "acp",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "PackageStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "installed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "pinned": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "pinned"
+      ],
+      "type": "object"
+    },
+    "SecretParams": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/EnvName"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "SecretValue": {
+      "description": "A secret's value: never shown by `Debug`, so it cannot land in a log\nor a panic message by accident.",
+      "type": "string"
+    },
+    "SecretsListResult": {
+      "additionalProperties": false,
+      "properties": {
+        "names": {
+          "items": {
+            "$ref": "#/$defs/EnvName"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "names"
+      ],
+      "type": "object"
+    },
+    "SecretsSetParams": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/EnvName"
+        },
+        "value": {
+          "$ref": "#/$defs/SecretValue"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "type": "object"
+    },
+    "ServerName": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "Spec": {
+      "additionalProperties": false,
+      "properties": {
+        "instructions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AbsPath"
+          },
+          "type": "array"
+        },
+        "mcp": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/McpServer"
+          },
+          "type": "array"
+        },
+        "skills": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AbsPath"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SpecFault": {
+      "description": "Why a spec is invalid. `DuplicateServer`, `DuplicateSkill`, `EmptyCommand`,\n`ReservedSecret`, `AgentVariable` and `InvalidSkillPath` need no filesystem and are found\nby `Spec::check`; `MissingPath` and `SkillNameMismatch` are found at the\nedge, when a spec is applied.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "duplicateServer",
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/ServerName"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "duplicateSkill",
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "emptyCommand",
+              "type": "string"
+            },
+            "server": {
+              "$ref": "#/$defs/ServerName"
+            }
+          },
+          "required": [
+            "kind",
+            "server"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "missingPath",
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/AbsPath"
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "declared": {
+              "type": "string"
+            },
+            "kind": {
+              "const": "skillNameMismatch",
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/AbsPath"
+            }
+          },
+          "required": [
+            "kind",
+            "path",
+            "declared"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "reservedSecret",
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/EnvName"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "agentVariable",
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/EnvName"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "invalidSkillPath",
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/AbsPath"
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TranslateFailure": {
+      "additionalProperties": false,
+      "description": "One agent's translation failing when a box is applied (design §10).",
+      "properties": {
+        "agent": {
+          "$ref": "#/$defs/Agent"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent",
+        "detail"
+      ],
+      "type": "object"
+    },
+    "Transport": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "args": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "command": {
+              "type": "string"
+            },
+            "env": {
+              "additionalProperties": false,
+              "default": {},
+              "patternProperties": {
+                "^[A-Z_][A-Z0-9_]*$": {
+                  "$ref": "#/$defs/Value"
+                }
+              },
+              "type": "object"
+            },
+            "type": {
+              "const": "stdio",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "command"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "headers": {
+              "additionalProperties": {
+                "$ref": "#/$defs/Value"
+              },
+              "default": {},
+              "type": "object"
+            },
+            "type": {
+              "const": "http",
+              "type": "string"
+            },
+            "url": {
+              "$ref": "#/$defs/HttpUrl"
+            }
+          },
+          "required": [
+            "type",
+            "url"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Value": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "secret": {
+              "$ref": "#/$defs/EnvName"
+            }
+          },
+          "required": [
+            "secret"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "A secret appears only by name (I4). Untagged: a plain string is a\nliteral; `{ secret: NAME }` names a secret."
+    },
+    "Workspace": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "project",
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/AbsPath"
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The box's own `work/` folder.",
+          "properties": {
+            "kind": {
+              "const": "default",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "error": {
+    "$ref": "#/$defs/Error"
+  },
+  "methods": {
+    "agents/install": {
+      "params": {
+        "$ref": "#/$defs/AgentParams"
+      },
+      "result": {
+        "$ref": "#/$defs/AgentsInstallResult"
+      }
+    },
+    "agents/list": {
+      "params": {
+        "$ref": "#/$defs/Empty"
+      },
+      "result": {
+        "$ref": "#/$defs/AgentsListResult"
+      }
+    },
+    "boxes/apply": {
+      "params": {
+        "$ref": "#/$defs/BoxesApplyParams"
+      },
+      "result": {
+        "$ref": "#/$defs/ApplyReport"
+      }
+    },
+    "boxes/delete": {
+      "params": {
+        "$ref": "#/$defs/BoxParams"
+      },
+      "result": {
+        "$ref": "#/$defs/Empty"
+      }
+    },
+    "boxes/get": {
+      "params": {
+        "$ref": "#/$defs/BoxParams"
+      },
+      "result": {
+        "$ref": "#/$defs/BoxesGetResult"
+      }
+    },
+    "boxes/list": {
+      "params": {
+        "$ref": "#/$defs/Empty"
+      },
+      "result": {
+        "$ref": "#/$defs/BoxesListResult"
+      }
+    },
+    "initialize": {
+      "params": {
+        "$ref": "#/$defs/InitializeParams"
+      },
+      "result": {
+        "$ref": "#/$defs/InitializeResult"
+      }
+    },
+    "launch/prepare": {
+      "params": {
+        "$ref": "#/$defs/LaunchPrepareParams"
+      },
+      "result": {
+        "$ref": "#/$defs/Launch"
+      }
+    },
+    "secrets/delete": {
+      "params": {
+        "$ref": "#/$defs/SecretParams"
+      },
+      "result": {
+        "$ref": "#/$defs/Empty"
+      }
+    },
+    "secrets/list": {
+      "params": {
+        "$ref": "#/$defs/Empty"
+      },
+      "result": {
+        "$ref": "#/$defs/SecretsListResult"
+      }
+    },
+    "secrets/set": {
+      "params": {
+        "$ref": "#/$defs/SecretsSetParams"
+      },
+      "result": {
+        "$ref": "#/$defs/Empty"
+      }
+    }
+  },
+  "protocolVersion": 1,
+  "title": "bento protocol"
+}

@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+ --> tests/ui/mixing_coordinate_spaces.rs:5:30
+  |
+5 |     let _ = capture.contains(on_the_screen);
+  |                     -------- ^^^^^^^^^^^^^ expected `Point<CapturePixels>`, found `Point<DisplayPoints>`
+  |                     |
+  |                     arguments to this method are incorrect
+  |
+  = note: expected struct `Point<CapturePixels>`
+             found struct `Point<DisplayPoints>`
+note: method defined here
+ --> src/space.rs
+  |
+  |     pub fn contains(self, p: Point<S>) -> bool {
+  |            ^^^^^^^^

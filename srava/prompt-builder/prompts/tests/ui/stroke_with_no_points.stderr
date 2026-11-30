@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+ --> tests/ui/stroke_with_no_points.rs:3:25
+  |
+3 |     let _ = Stroke::new(Vec::new());
+  |             ----------- ^^^^^^^^^^ expected `NonEmpty<Point<CapturePixels>>`, found `Vec<_>`
+  |             |
+  |             arguments to this function are incorrect
+  |
+  = note: expected struct `NonEmpty<Point<CapturePixels>>`
+             found struct `Vec<_>`
+note: associated function defined here
+ --> src/contract.rs
+  |
+  |     pub const fn new(points: NonEmpty<Point<CapturePixels>>) -> Self {
+  |                  ^^^

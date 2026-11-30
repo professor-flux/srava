@@ -1,0 +1,9 @@
+# Build output of either side's Cargo workspace.
+target/
+**/*.rs.bk
+
+# Worktrees are checkouts of this repository, not part of it.
+/.claude/worktrees
+
+# Process artifacts: specs, plans, and the SDD workspace. Not the contract.
+.superpowers/

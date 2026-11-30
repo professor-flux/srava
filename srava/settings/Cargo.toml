@@ -1,0 +1,19 @@
+[package]
+name = "srava-settings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+# The file is written to a temporary file beside it, then renamed over, so a
+# reader sees the old file or the new one.
+tempfile = "3"
+thiserror.workspace = true
+tracing.workspace = true
+# Sets one key and keeps the person's comments, order and unknown keys.
+toml_edit = "0.25"
+
+[lints]
+workspace = true

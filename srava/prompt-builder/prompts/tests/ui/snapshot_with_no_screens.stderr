@@ -1,0 +1,15 @@
+error[E0308]: mismatched types
+ --> tests/ui/snapshot_with_no_screens.rs:3:52
+  |
+3 |     let _ = Snapshot::new(Instant::from_millis(0), Vec::new(), Point::new(0, 0), None, None);
+  |             -------------                          ^^^^^^^^^^ expected `NonEmpty<Screen>`, found `Vec<_>`
+  |             |
+  |             arguments to this function are incorrect
+  |
+  = note: expected struct `NonEmpty<Screen>`
+             found struct `Vec<_>`
+note: associated function defined here
+ --> src/contract.rs
+  |
+  |     pub fn new(
+  |            ^^^

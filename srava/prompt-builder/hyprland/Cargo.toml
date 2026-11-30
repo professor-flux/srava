@@ -1,0 +1,31 @@
+[package]
+name = "srava-hyprland"
+description = "Hyprland: the chord, the capture, and the sounds the three moments make."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# Linux only: Hyprland runs nowhere else, and the portal crate's file
+# descriptors are Unix's. Off Linux the crate is empty (`src/lib.rs`).
+[target.'cfg(target_os = "linux")'.dependencies]
+srava-prompt-builder.workspace = true
+srava-process.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+# The chord's portal session: `GlobalShortcuts`. Its default features bring
+# `zbus`'s tokio backend, the one runtime `chord` builds on the portal's
+# thread, so the build has one executor, not two wanting one D-Bus
+# connection.
+ashpd = { version = "0.13.13", features = ["global_shortcuts"] }
+# `StreamExt`, for `receive_activated`/`receive_deactivated`.
+futures-util = "0.3"
+tokio = { version = "1", features = ["rt", "macros", "time"] }
+
+[lints]
+workspace = true

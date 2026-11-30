@@ -1,0 +1,36 @@
+/* What every surface page is before it is any particular surface.
+ *
+ * Every value is a token; a literal here is a value that escaped its name.
+ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  /* The window is transparent so the material the host puts behind it
+   * shows through. A body background would paint a rectangle across
+   * ground that is not this page's to paint. */
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  /* Chrome, not a document: a selection in it is an accident every time. */
+  user-select: none;
+  cursor: default;
+  overflow: hidden;
+}
+
+/* A page that stands on the host's material marks its body
+ * `data-material` — on macOS, the kinds `appkit::material` dresses. Off
+ * macOS no material stands behind it — the host marks it
+ * `data-host="linux"` — so that page paints its own ground (`theme.css`).
+ * A page that paints its own panel carries no mark and stays clear around
+ * it. */
+
+[hidden] {
+  display: none !important;
+}

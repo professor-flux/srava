@@ -1,0 +1,245 @@
+/* Generated from design-system.json.
+ * Do not edit: UPDATE_DESIGN_SYSTEM=1 cargo test -p srava-surface --test design_system */
+
+:root {
+  --ds-neutral-0: #ffffff;
+  --ds-neutral-25: #fbfaf6;
+  --ds-neutral-50: #f5f4f0;
+  --ds-neutral-100: #edece8;
+  --ds-neutral-150: #e5e4e0;
+  --ds-neutral-200: #d8d7d3;
+  --ds-neutral-300: #bebdba;
+  --ds-neutral-400: #a0a09e;
+  --ds-neutral-500: #858483;
+  --ds-neutral-600: #6b6a6b;
+  --ds-neutral-700: #4f4e50;
+  --ds-neutral-800: #333235;
+  --ds-neutral-850: #29292b;
+  --ds-neutral-900: #1f1f22;
+  --ds-neutral-950: #17171a;
+  --ds-neutral-1000: #000000;
+  --ds-blue-50: #eef4ff;
+  --ds-blue-100: #dce7fe;
+  --ds-blue-200: #bcd2fd;
+  --ds-blue-300: #8fb4fb;
+  --ds-blue-400: #5f92f7;
+  --ds-blue-500: #3b73f2;
+  --ds-blue-600: #2a5bd6;
+  --ds-blue-700: #2348ab;
+  --ds-blue-800: #213e88;
+  --ds-blue-900: #1f366b;
+  --ds-blue-950: #152240;
+  --ds-green-50: #edf9f2;
+  --ds-green-100: #d3f1df;
+  --ds-green-200: #a9e3c1;
+  --ds-green-300: #73cf9b;
+  --ds-green-400: #45bb78;
+  --ds-green-500: #33ad66;
+  --ds-green-600: #258a50;
+  --ds-green-700: #1f6d41;
+  --ds-green-800: #1c5736;
+  --ds-green-900: #18482e;
+  --ds-green-950: #0b2819;
+  --ds-amber-50: #fef6e9;
+  --ds-amber-100: #fdeacb;
+  --ds-amber-200: #fad493;
+  --ds-amber-300: #f6ba5a;
+  --ds-amber-400: #f2a637;
+  --ds-amber-500: #ed9921;
+  --ds-amber-600: #d07a13;
+  --ds-amber-700: #ac5a12;
+  --ds-amber-800: #8b4716;
+  --ds-amber-900: #723b16;
+  --ds-amber-950: #411d07;
+  --ds-red-50: #fdf0ef;
+  --ds-red-100: #faddda;
+  --ds-red-200: #f5bcb6;
+  --ds-red-300: #ec9087;
+  --ds-red-400: #e0645a;
+  --ds-red-500: #d13d33;
+  --ds-red-600: #b32d24;
+  --ds-red-700: #95241e;
+  --ds-red-800: #7b211d;
+  --ds-red-900: #661f1c;
+  --ds-red-950: #380c0a;
+  --radius: 8px;
+}
+
+:root,
+[data-ds-mode="light"] {
+  --background: var(--ds-neutral-25);
+  --foreground: var(--ds-neutral-950);
+  --primary: var(--ds-neutral-950);
+  --primary-foreground: var(--ds-neutral-0);
+  --secondary: var(--ds-neutral-100);
+  --secondary-foreground: var(--ds-neutral-950);
+  --accent: var(--ds-neutral-100);
+  --accent-foreground: var(--ds-neutral-950);
+  --muted: var(--ds-neutral-50);
+  --muted-foreground: var(--ds-neutral-700);
+  --destructive: var(--ds-red-500);
+  --border: var(--ds-neutral-100);
+  --input: var(--ds-neutral-200);
+  --card: var(--ds-neutral-25);
+  --card-foreground: var(--ds-neutral-950);
+  --popover: var(--ds-neutral-0);
+  --popover-foreground: var(--ds-neutral-950);
+  --ring: var(--ds-blue-500);
+  --ring-error: var(--ds-red-200);
+  --sidebar: var(--ds-neutral-25);
+  --sidebar-foreground: var(--ds-neutral-950);
+  --sidebar-accent: var(--ds-neutral-0);
+  --sidebar-accent-foreground: var(--ds-neutral-950);
+  --sidebar-primary: var(--ds-neutral-950);
+  --sidebar-primary-foreground: var(--ds-neutral-0);
+  --sidebar-border: var(--ds-neutral-100);
+  --sidebar-ring: var(--ds-blue-500);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: var(--ds-neutral-950);
+    --foreground: var(--ds-neutral-25);
+    --primary: var(--ds-neutral-25);
+    --primary-foreground: var(--ds-neutral-950);
+    --secondary: var(--ds-neutral-850);
+    --secondary-foreground: var(--ds-neutral-25);
+    --accent: var(--ds-neutral-850);
+    --accent-foreground: var(--ds-neutral-25);
+    --muted: var(--ds-neutral-1000);
+    --muted-foreground: var(--ds-neutral-300);
+    --destructive: var(--ds-red-400);
+    --border: var(--ds-neutral-850);
+    --input: var(--ds-neutral-800);
+    --card: var(--ds-neutral-950);
+    --card-foreground: var(--ds-neutral-25);
+    --popover: var(--ds-neutral-850);
+    --popover-foreground: var(--ds-neutral-25);
+    --ring: var(--ds-blue-400);
+    --ring-error: var(--ds-red-900);
+    --sidebar: var(--ds-neutral-950);
+    --sidebar-foreground: var(--ds-neutral-25);
+    --sidebar-accent: var(--ds-neutral-850);
+    --sidebar-accent-foreground: var(--ds-neutral-25);
+    --sidebar-primary: var(--ds-neutral-25);
+    --sidebar-primary-foreground: var(--ds-neutral-950);
+    --sidebar-border: var(--ds-neutral-850);
+    --sidebar-ring: var(--ds-blue-400);
+  }
+}
+
+[data-ds-mode="dark"] {
+  --background: var(--ds-neutral-950);
+  --foreground: var(--ds-neutral-25);
+  --primary: var(--ds-neutral-25);
+  --primary-foreground: var(--ds-neutral-950);
+  --secondary: var(--ds-neutral-850);
+  --secondary-foreground: var(--ds-neutral-25);
+  --accent: var(--ds-neutral-850);
+  --accent-foreground: var(--ds-neutral-25);
+  --muted: var(--ds-neutral-1000);
+  --muted-foreground: var(--ds-neutral-300);
+  --destructive: var(--ds-red-400);
+  --border: var(--ds-neutral-850);
+  --input: var(--ds-neutral-800);
+  --card: var(--ds-neutral-950);
+  --card-foreground: var(--ds-neutral-25);
+  --popover: var(--ds-neutral-850);
+  --popover-foreground: var(--ds-neutral-25);
+  --ring: var(--ds-blue-400);
+  --ring-error: var(--ds-red-900);
+  --sidebar: var(--ds-neutral-950);
+  --sidebar-foreground: var(--ds-neutral-25);
+  --sidebar-accent: var(--ds-neutral-850);
+  --sidebar-accent-foreground: var(--ds-neutral-25);
+  --sidebar-primary: var(--ds-neutral-25);
+  --sidebar-primary-foreground: var(--ds-neutral-950);
+  --sidebar-border: var(--ds-neutral-850);
+  --sidebar-ring: var(--ds-blue-400);
+}
+
+@theme {
+  --color-*: initial;
+  --spacing: initial;
+  --spacing-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --text-shadow-*: initial;
+  --font-weight-*: initial;
+  --blur-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  /* radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
+  --radius-4xl: 20px;
+
+  /* shadow */
+  --shadow-2xs: 0px 1px 0px 0px rgb(0 0 0 / 0.05);
+  --shadow-xs: 0px 1px 2px 0px rgb(0 0 0 / 0.05);
+  --shadow-sm: 0px 1px 3px 0px rgb(0 0 0 / 0.1), 0px 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0px 4px 6px -1px rgb(0 0 0 / 0.1), 0px 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0px 10px 15px -3px rgb(0 0 0 / 0.1), 0px 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0px 20px 25px -5px rgb(0 0 0 / 0.1), 0px 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0px 25px 50px -12px rgb(0 0 0 / 0.25);
+
+  /* spacing: every step a multiple of the unit */
+  --spacing: 4px;
+
+  /* type */
+  --font-sans: "Source Sans 3", sans-serif;
+  --font-heading: "Source Sans 3", sans-serif;
+  --font-mono: "Geist Mono", monospace;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-xs--letter-spacing: 0px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-sm--letter-spacing: 0px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-base--letter-spacing: 0px;
+  --text-lg: 18px;
+  --text-lg--line-height: 27px;
+  --text-lg--letter-spacing: 0px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-ring: var(--ring);
+  --color-ring-error: var(--ring-error);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}

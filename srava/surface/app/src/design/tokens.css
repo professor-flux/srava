@@ -1,0 +1,91 @@
+/* The surfaces' own values: what is code's to choose, never a design value.
+ *
+ * Every design value — colour, corner, shadow, spacing, type — is the design
+ * system's, generated from `design-system.json` into `design-system.css`
+ * and reaching a page only through `theme.css`. What a page shares with
+ * Rust — the widths the windows are built at, the listening panel's padding
+ * and rail — is generated from the Rust constants into `shared.css`. This
+ * file holds what only the page has: how long things take and how many
+ * lines they keep.
+ */
+
+/* The values a page shares with Rust, generated from the constants. */
+@import "./shared.css";
+
+/* The design system's faces, bundled: a webview has no font book to fall
+ * back on and srava draws the same with no network. Each variable file
+ * covers the weights the text styles use (400, 500, 600), under the SIL Open
+ * Font License 1.1 (`fonts/*.LICENSE.txt`).
+ *
+ * `font-display: block` rather than `swap`: a surface is small, fixed
+ * chrome, and a reflow from fallback metrics to real ones is a visible jump
+ * in something a person is reading. */
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("./fonts/source-sans-3.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/geist-mono.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  /* Follow the desktop, light or dark.
+   *
+   * `.hudWindow` picks its side from the system, so this is the whole of
+   * what makes a surface adapt. Pinning dark was considered and rejected on
+   * the grounds that a vibrant material already separates itself from what
+   * is behind it with blur and a shadow, and a dark slab on a light desktop
+   * is the more obviously wrong of the two. */
+  color-scheme: light dark;
+
+  /* ── the listening panel ──────────────────────────────────────────── */
+  /* One report of the room, and so one bar, every tenth of a second: the
+   * height a bar travels to is Rust's, and this is how long it has to get
+   * there. */
+  --wave-tick: 100ms;
+  /* A little shorter than the tick, so each bar has settled before the next
+   * report arrives. */
+  --wave-settle: calc(var(--wave-tick) * 0.8);
+  /* CSS's own `ease-out`, not Tailwind's steeper curve of that name. */
+  --wave-ease: ease-out;
+
+  /* ── the cards ────────────────────────────────────────────────────── */
+  --answer-head-lines: 2;
+  --explanation-lines: 3;
+
+  /* ── motion ──────────────────────────────────────────────────────── */
+  /* How long a segment of the mark overlay's trail takes to fade. */
+  --trail-ms: 1200ms;
+  /* The sessions panel opening onto a conversation: the pane slides out
+   * from behind the list from this far back, and the panel starts easing
+   * to its centre this long after it starts to grow, so the opening reads
+   * as sliding right before it settles. */
+  --pane-slide: 24px;
+  --pane-settle-delay: 70ms;
+  /* How long a sessions row's ground takes to come and go under the
+   * pointer: quick enough to follow a hand down the list. */
+  --row-fade: 120ms;
+  /* A tool line slides in from here, and takes this long to arrive. */
+  --tool-slide: 6px;
+  --tool-enter: 180ms;
+  /* How long a copy button reads "Copied" before it reverts. */
+  --copied-linger: 1500ms;
+  /* How often a list row's "minutes ago" is read again while it is drawn:
+   * under a minute it reads "Just now", so it is never stale by more. */
+  --when-tick: 30000ms;
+}
+
+/* A subtree in a fixed mode draws its controls and scrollbars in it too. */
+[data-ds-mode="light"] {
+  color-scheme: light;
+}
+[data-ds-mode="dark"] {
+  color-scheme: dark;
+}

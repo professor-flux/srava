@@ -1,0 +1,20 @@
+[package]
+name = "srava-fakes"
+description = "Substitutes for the ports Launcher connects, so a timeline replays anywhere."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+agent-client-protocol-schema.workspace = true
+srava-agent-link.workspace = true
+srava-prompt-builder.workspace = true
+srava-session-manager.workspace = true
+srava-settings.workspace = true
+srava-turn-view.workspace = true
+
+[lints]
+workspace = true

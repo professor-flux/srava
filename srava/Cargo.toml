@@ -1,0 +1,96 @@
+[workspace]
+resolver = "3"
+members = [
+  "agent-link", "session-manager", "turn-view",
+  "prompt-builder/prompts", "prompt-builder/speech", "prompt-builder/utterance", "prompt-builder/macos", "prompt-builder/hyprland", "prompt-builder/process",
+  "settings", "surface",
+  "launcher/connect", "launcher/srava", "launcher/fakes",
+]
+
+[workspace.dependencies]
+# One exact pin, in one place. `agent-client-protocol` 2.0.0 depends on
+# `agent-client-protocol-schema = "=1.5.0"`, so a second pin written out
+# somewhere else would hand that crate and this one two unrelated copies of
+# every protocol type, with no conversion between them.
+#
+# No `default-features = false`: the schema declares no default worth turning
+# off, and `agent-client-protocol` asks for `tracing`, which unification then
+# applies to every crate that names the schema. That is a facade which emits nothing until
+# something installs a subscriber, and `srava` is the only crate that does.
+agent-client-protocol-schema = { version = "=1.5.0" }
+# Load-bearing for the whole workspace: it is what pins the schema to
+# `=1.5.0`, and the lockfile is where that is checked.
+agent-client-protocol = "2.0.0"
+
+# Everything two or more crates use is declared here, once, so the versions
+# cannot drift apart; a crate names it with `.workspace = true` and adds only
+# the features it needs. A dependency one crate uses stays in that crate.
+futures = "0.3"
+serde = "1"
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+trybuild = "1"
+
+# No default features: `wry` pulls x11 and dbus, which are Linux's and are not
+# wanted on macOS. Linux's surfaces need neither: Wayland, through GTK.
+# `macos-private-api` is what a transparent window costs on macOS. Every
+# surface is transparent so the material the host puts behind the webview
+# shows through; an opaque window would paint that ground as a
+# rectangle over the whole screen. It makes the app ineligible for the App
+# Store, which srava is not distributed through.
+# `tray-icon` is how a person reaches the sessions panel. srava has no
+# Dock icon and no window of its own until a gesture puts one up, so a menu
+# bar item is the only place a person can ask for something unprompted.
+tauri = { version = "2.11.5", default-features = false, features = [
+  "wry",
+  "macos-private-api",
+  "tray-icon",
+] }
+
+srava-agent-link = { path = "agent-link" }
+srava-connect = { path = "launcher/connect" }
+srava-fakes = { path = "launcher/fakes" }
+srava-hyprland = { path = "prompt-builder/hyprland" }
+srava-macos = { path = "prompt-builder/macos" }
+srava-process = { path = "prompt-builder/process" }
+srava-prompt-builder = { path = "prompt-builder/prompts" }
+srava-session-manager = { path = "session-manager" }
+srava-settings = { path = "settings" }
+srava-speech = { path = "prompt-builder/speech" }
+srava-surface = { path = "surface" }
+srava-turn-view = { path = "turn-view" }
+srava-utterance = { path = "prompt-builder/utterance" }
+
+[workspace.package]
+license = "Apache-2.0"
+version = "0.1.0"
+edition = "2024"
+# The pinned toolchain (rust-toolchain.toml), stated for Cargo's own checks.
+rust-version = "1.95"
+repository = "https://github.com/professor-flux/srava"
+publish = false
+
+[workspace.lints.rust]
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# The contract's vocabulary is the code's (see docs/conventions.md), and it
+# produces names like `domain::Element` on purpose.
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+# A suppression says why, and `#[expect]` fails once it is no longer needed.
+allow_attributes_without_reason = "warn"
+allow_attributes = "warn"
+# Outside tests, a value relied on is named with `expect("…")`.
+unwrap_used = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

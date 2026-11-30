@@ -1,0 +1,83 @@
+/* Where every design value enters the page, and the only place.
+ *
+ * `design-system.css` is `design-system.json` generated: shadcn's variables
+ * filled from the design system, and Tailwind's design namespaces cleared
+ * and refilled from it. Below this file a component writes stock shadcn and
+ * Tailwind classes, never a value: a class the design system does not hold
+ * does not exist (G1). */
+@import "tailwindcss";
+/* The guards' fixtures name classes on purpose; none of them ships. */
+@source not "../../guards";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* After shadcn's, so the design system's values are the ones that stand. */
+@import "./design-system.css";
+@import "./tokens.css";
+/* In the base layer, so its reset sits under the utilities rather than over
+ * them: unlayered, `padding: 0` would beat every `p-*`. */
+@import "./surface.css" layer(base);
+
+/* shadcn's `dark:` is the mode a part is drawn in: a `data-ds-mode` subtree's
+ * own, else the desktop's, as it does for the material behind the page. A
+ * light part inside a dark one — the conversation pane in the sessions
+ * panel — is light. */
+@custom-variant dark {
+  &:where([data-ds-mode="dark"], [data-ds-mode="dark"] *):not(:where([data-ds-mode="light"], [data-ds-mode="light"] *)) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:not(:where([data-ds-mode="light"], [data-ds-mode="light"] *)) {
+      @slot;
+    }
+  }
+}
+
+/* What the pages name that is code's, not the design system's: motion and
+ * counts (`tokens.css`). Declared after the generated reset, which would
+ * clear them. A component writes the name; no class reads `(--token)` (G2). */
+@theme inline {
+  --transition-duration-row-fade: var(--row-fade);
+  --transition-duration-wave: var(--wave-settle);
+  --ease-wave: var(--wave-ease);
+  --line-clamp-answer-head: var(--answer-head-lines);
+  --line-clamp-explanation: var(--explanation-lines);
+}
+
+/* What a part must say that Tailwind has no class for, and is no value:
+ * a transition of the height alone, and a line that runs right to left by
+ * style alone, its words embedded left to right — an HTML `dir` would tell
+ * assistive tech that English words are written right to left. */
+@utility transition-height {
+  transition-property: height;
+}
+@utility direction-rtl {
+  direction: rtl;
+}
+@utility direction-ltr-embedded {
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    @apply font-sans;
+  }
+  body {
+    /* No `bg-background`: the window stays clear for the host's material. */
+    @apply text-foreground;
+  }
+  /* A subtree in its own mode sets its own ink too: inherited from
+   * `body`, the desktop's would carry into it already resolved. */
+  [data-ds-mode] {
+    @apply text-foreground;
+  }
+  /* Off macOS no material stands behind a page that stands on one
+   * (`surface.css`), so that page paints the design system's ground. */
+  html[data-host="linux"] body[data-material] {
+    @apply bg-background;
+  }
+}

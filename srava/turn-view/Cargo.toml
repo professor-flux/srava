@@ -1,0 +1,23 @@
+[package]
+name = "srava-turn-view"
+description = "Turn View: runs each turn in its session, shows it, and puts the agent's questions to a person."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+# The prompt, cancel and answer types Agent Link carries but does not name.
+agent-client-protocol-schema.workspace = true
+srava-agent-link.workspace = true
+
+[dev-dependencies]
+# The scripted agent's side of the library's in-memory channel.
+agent-client-protocol.workspace = true
+futures.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

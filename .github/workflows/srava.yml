@@ -1,0 +1,176 @@
+name: srava
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "srava/**"
+      - "rust-toolchain.toml"
+      - ".cargo/**"
+      - ".gitattributes"
+      - ".github/workflows/srava.yml"
+  pull_request:
+    paths:
+      - "srava/**"
+      - "rust-toolchain.toml"
+      - ".cargo/**"
+      - ".gitattributes"
+      - ".github/workflows/srava.yml"
+  # Run by hand (Actions tab, or `gh workflow run srava.yml --ref <branch>
+  # -f hosts=windows`) to add the macOS and Windows legs; see `hosts` below.
+  workflow_dispatch:
+    inputs:
+      hosts:
+        description: Which of the costly hosts to run
+        type: choice
+        options: [both, macos, windows]
+        default: both
+
+env:
+  CARGO_TERM_COLOR: always
+  # No debug info: CI never attaches a debugger, and without it the test
+  # binaries compile and link faster and the cache is smaller.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+# Every Rust step runs in srava's workspace; the web job overrides this.
+defaults:
+  run:
+    working-directory: srava
+
+# Read-only by default: nothing here writes to the repository, and a
+# workflow token that could is one a compromised step could use.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Formatting does not vary by host. Lints do: a platform crate is `cfg`-gated
+  # to its own platform, so on any other host clippy sees an empty library.
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # No toolchain is named: rustup installs whatever `rust-toolchain.toml`
+      # pins, so CI and a working copy cannot drift apart.
+      - run: rustup component add rustfmt
+      - run: cargo fmt --all --check
+
+  # Every push and pull request: Linux only. Minutes are the budget — the
+  # repository is private, and GitHub bills a Windows minute as 2 and a macOS
+  # minute as 10 of the plan's included minutes
+  # (https://docs.github.com/en/billing/concepts/product-billing/github-actions,
+  # checked 2026-10-01) — so one run on all three hosts costs about 100-150
+  # billed minutes, and this job alone about 5-12.
+  check:
+    runs-on: ubuntu-24.04
+    # Without a cap a job is bounded only by GitHub's 360-minute default, and
+    # one wedged job — a test blocked on a subprocess that never returns —
+    # burns the monthly quota.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # What Linux needs to build the webview stack and the microphone.
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libasound2-dev
+      - run: rustup component add clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          workspaces: "srava -> target"
+          # Only master writes the cache; a branch restores master's. Branch
+          # caches would only crowd master's out of the repository's quota.
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      # `.cargo/config.toml` caps RUST_TEST_THREADS at 4 so a dev machine
+      # doesn't hang under full core-count test concurrency. That only fills
+      # in the variable when nothing has already set it, so setting it here
+      # to the runner's own core count overrides the cap for CI.
+      - run: echo "RUST_TEST_THREADS=$(nproc)" >> "$GITHUB_ENV"
+      # Capped tighter than the job, because this is where a wedge happens:
+      # the tests spawn helpers, and a helper that never returns takes the
+      # step with it. A bound on the step names it in the log, rather than
+      # the job ending from the outside with no indication of the cause.
+      - run: cargo test --workspace
+        timeout-minutes: 10
+      # In this job rather than its own: rustdoc reads the dependencies clippy
+      # already checked, so here it builds only the workspace's own docs.
+      # The flag is scoped to this step: at workflow scope it would also fail
+      # the build for a warning inside a dependency, which nothing in this
+      # repository can fix.
+      - run: cargo doc --workspace --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  # Determinism (`srava/prompt-builder/docs/design.md` §2) says identical
+  # timelines produce identical prompts on any host, and a platform crate is
+  # `cfg`-gated to its own platform, so on any other host clippy sees an
+  # empty library. These legs are where both are checked — on demand only,
+  # for their cost (see `check`): run the workflow by hand before merging a
+  # change to platform code or to shared code that touches files, paths or
+  # processes, and before a release. macOS is a supported platform; Windows
+  # is planned, not supported, and its leg keeps the shared code building
+  # and passing there until it is.
+  hosts:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.hosts == 'macos' && '["macos-latest"]' || inputs.hosts == 'windows' && '["windows-latest"]' || '["windows-latest", "macos-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    # Caps are set in billed minutes, not wall-clock: macOS gets the tightest
+    # (15 = about 150 billed), Windows 30 (about 60 billed).
+    timeout-minutes: ${{ matrix.os == 'macos-latest' && 15 || 30 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: rustup component add clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          workspaces: "srava -> target"
+          save-if: ${{ github.ref == 'refs/heads/master' }}
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - shell: bash
+        run: |
+          cpus="$(sysctl -n hw.ncpu 2>/dev/null || echo "$NUMBER_OF_PROCESSORS")"
+          echo "RUST_TEST_THREADS=$cpus" >> "$GITHUB_ENV"
+      # Every failure in one run: each run of these legs is costly.
+      - run: cargo test --workspace --no-fail-fast
+        timeout-minutes: 10
+
+  # Advisories, licences, duplicate versions and where crates come from,
+  # against `deny.toml`. Host-independent, so it runs once.
+  deny:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2
+        with:
+          manifest-path: srava/Cargo.toml
+          command: check advisories bans licenses sources
+
+  # The pages: lint, types, tests in WebKit (the engine closest to macOS's
+  # webview), and a build. The Rust jobs above never install Node: built
+  # without the CLI, the pages come from devUrl and nothing is embedded.
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: srava/surface/app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: srava/surface/app/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npm run check
+      - run: npm test
+      - run: npm run build

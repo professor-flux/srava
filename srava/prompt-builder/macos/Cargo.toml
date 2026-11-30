@@ -1,0 +1,21 @@
+[package]
+name = "srava-macos"
+description = "macOS: the chord, the capture, and the sounds the three moments make."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[dependencies]
+srava-prompt-builder.workspace = true
+srava-process.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

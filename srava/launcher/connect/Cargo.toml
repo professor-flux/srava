@@ -1,0 +1,22 @@
+[package]
+name = "srava-connect"
+description = "How Launcher connects the components: addressing, the one listener Agent Link takes, and wire."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+srava-agent-link.workspace = true
+srava-prompt-builder.workspace = true
+srava-session-manager.workspace = true
+srava-turn-view.workspace = true
+
+[dev-dependencies]
+agent-client-protocol-schema.workspace = true
+srava-fakes.workspace = true
+
+[lints]
+workspace = true

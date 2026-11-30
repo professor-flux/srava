@@ -1,0 +1,24 @@
+[package]
+name = "srava-agent-link"
+description = "Agent Link: ACP v1 between srava and one agent process."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+agent-client-protocol.workspace = true
+# For the request identifier the library hands out, which it does not
+# re-export.
+agent-client-protocol-schema.workspace = true
+# For `abortable`, which ends the connection future (and so its agent) on
+# `stop`. The tests also use its executor, one per side.
+futures.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

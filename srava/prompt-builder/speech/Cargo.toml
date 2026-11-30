@@ -1,0 +1,28 @@
+[package]
+name = "srava-speech"
+description = "The microphone and on-device transcription: cpal and whisper.cpp."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+cpal = "0.18"
+# The platform cache directory. Already in the tree beneath Tauri.
+dirs = "6"
+# The audio thread hands samples over without waiting on a lock.
+rtrb = "0.4"
+sha2 = "0.10"
+srava-utterance.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+ureq = "3"
+# No logging backend: without one, whisper.cpp's own log — which carries
+# the decoded text of every token — is dropped inside whisper-rs, so a
+# person's words never enter this process's diagnostics at all.
+whisper-rs = "0.16"
+
+[lints]
+workspace = true
