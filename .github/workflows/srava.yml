@@ -138,7 +138,14 @@ jobs:
           cpus="$(sysctl -n hw.ncpu 2>/dev/null || echo "$NUMBER_OF_PROCESSORS")"
           echo "RUST_TEST_THREADS=$cpus" >> "$GITHUB_ENV"
       # Every failure in one run: each run of these legs is costly.
-      - run: cargo test --workspace --no-fail-fast
+      # The two tests that capture a real display stay by-hand: a hosted macOS
+      # runner reports the Screen Recording grant, but ScreenCaptureKit never
+      # returns there, so the helper is killed at its 30 s timeout.
+      - shell: bash
+        run: >-
+          cargo test --workspace --no-fail-fast --
+          --skip in_capture_a_real_capture_is_a_png_of_the_size_it_reports
+          --skip sealed_a_missing_display_is_unavailable_rather_than_refused
         timeout-minutes: 10
 
   # Advisories, licences, duplicate versions and where crates come from,
