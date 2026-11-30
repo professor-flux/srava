@@ -14,6 +14,19 @@ your screens when you begin, adds what you point at, and sends the question
 and context to your coding agent. Read its answer and respond to its
 permission requests from a menu bar app.
 
+<p align="center">
+  <img src=".github/media/sessions.png" width="720"
+       alt="The sessions panel: a list of conversations beside an open one, with the agent's steps and answer">
+</p>
+
+<p align="center">
+  <img src=".github/media/answer.png" width="300"
+       alt="An answer card with a formatted reply and a code block">
+  &nbsp;
+  <img src=".github/media/permission.png" width="360"
+       alt="A permission card: the agent asks to run a git command, with Allow once, Allow always and Reject">
+</p>
+
 ```text
 Shortcut + spoken or typed question
                  │
