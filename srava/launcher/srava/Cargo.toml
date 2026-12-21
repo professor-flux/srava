@@ -13,7 +13,7 @@ license.workspace = true
 # nothing matches on it.
 anyhow = "1"
 # Where the one-instance lock lives: the per-user cache directory.
-dirs = "6"
+dirs = "7"
 srava-agent-link.workspace = true
 srava-connect.workspace = true
 srava-prompt-builder.workspace = true
